@@ -7263,7 +7263,7 @@ footer button,footer a{color:var(--ink);font-weight:500}
   warn.textContent='以下是 2026-12-28 的历史报价，点原券确认今天能否购买和实际价格。'
   for(const s of list.querySelectorAll('.money span'))s.textContent=s.textContent.replace(/记录价|历史价/,history?'历史价':'记录价')
   fetch('/release.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{
-   if(r.catalogHash&&r.packagedDay>='2026-12-28'&&(r.catalogHash!=='c776c4fa87c0039626e9205f9f9a5d1a0055a0b7f80ca83d6b292e9cc2e990c2'||r.packagedDay>'2026-12-28')){
+   if(r.catalogHash&&r.packagedDay>='2026-12-28'&&(r.catalogHash!=='c776c4fa87c0039626e9205f9f9a5d1a0055a0b7f80ca83d6b292e9cc2e990c2'||(r.priceDay||r.packagedDay)>'2026-12-28')){
     const a=$('#renew');a.href='/deals/?v='+encodeURIComponent(r.catalogHash.slice(0,12))+location.hash;a.hidden=false
    }
   }).catch(()=>{})
