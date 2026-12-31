@@ -1,6 +1,6 @@
-import { bill, money, voucher } from './cost.js?v=47'
-export {money} from './cost.js?v=47'
-import { plans, kinds } from './events.js?v=47'
+import { bill, money, voucher } from './cost.js?v=48'
+export {money} from './cost.js?v=48'
+import { plans, kinds } from './events.js?v=48'
 
 export const newYear = Date.parse('2027-01-01T00:00:00+08:00')
 export const archive = newYear + 3 * 3600000

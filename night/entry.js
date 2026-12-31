@@ -1,6 +1,6 @@
 // Small opt-in entry for the existing app. The ordinary planner keeps its own state.
-import { plans as allPlans, warning } from './events.js?v=47'
-import { archive, matches } from './planner.js?v=47'
+import { plans as allPlans, warning } from './events.js?v=48'
+import { archive, matches } from './planner.js?v=48'
 
 const plans=allPlans.filter(p=>!p.blocked)
 if (Date.now()<archive) {
@@ -23,10 +23,10 @@ if (Date.now()<archive) {
     const term=q.trim().slice(0,60)
     const n=term ? plans.filter(p=>matches(p,term)).length : 0
     const alert=/保利|7号厅|8号厅/.test(term)
-    if(/洋桥|角门东|我们的歌/.test(term)){ headline.textContent='洋桥《我们的歌》已取消'; caption.textContent='查看大麦通知及其他跨年路线';bar.href='/night/#id=yangqiao';return }
+    if(/洋桥|角门东|我们的歌/.test(term)){ headline.textContent='洋桥《我们的歌》已取消'; caption.textContent='查看大麦通知及其他跨年路线';bar.href='/night/?from=home#id=yangqiao';return }
     headline.textContent=alert?'保利场次待核对':n?'跨年夜 · 找到 '+n+' 条相关路线':'✦  一起跨到 2027'
-    caption.textContent=alert?warning.text:'12.31 北京 · '+plans.length+' 条室内路线 · 晚饭到零点'
-    bar.href='/night/'+(n||alert?'#q='+encodeURIComponent(term):'')
+    caption.textContent=alert?warning.text:'12.31 · '+plans.length+' 条室内路线 · 按本机偏好和已同步的共编选择排序'
+    bar.href='/night/?from=home'+(n||alert?'#q='+encodeURIComponent(term):'')
   }
   const mount=()=>{
     const main=document.querySelector('main#content')
@@ -43,7 +43,7 @@ if (Date.now()<archive) {
       if((!p&&id!=='50151')||article.querySelector('.night-show-action')) continue
       const link=document.createElement('a')
       link.className='night-show-action'
-      link.href=p?'/night/#id='+p.id:'/night/#q=保利'
+      link.href=p?'/night/?from=home#id='+p.id:'/night/?from=home#q=保利'
       link.textContent=p?p.blocked?'本场暂无可选票档，查看其他晚场 ›':'排进 12 月 31 日晚间行程 ›':warning.text+' 查看来源 ›'
       article.append(link)
     }

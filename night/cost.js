@@ -36,18 +36,18 @@ export function bill(p,meal,opts={},quote=null) {
   const ticket=money(opts.ticket)??tier??null
   const food=meal?money(opts.food):0
   const total=ticket==null||food==null?null:(cents(ticket)+cents(food))/100
-  const conditional=ticket!=null&&meal&&food==null&&quote?(cents(ticket)+cents(quote.amount))/100:null
-  const value=total??conditional
+  // A snapshot establishes a historical quote only. Do not price an unconfirmed redemption.
+  const value=total
   const split=value==null?null:[Math.floor(cents(value)/2)/100,Math.ceil(cents(value)/2)/100]
-  const label=total!=null?(ownTicket||meal?'按填写合计':'双人票款'):conditional!=null?'餐券可用时':ticket!=null?'仅票款':'待核价'
-  return {ticket,food,tier,ownTicket,total,conditional,value,split,quote:meal?quote:null,label}
+  const label=total!=null?(ownTicket||meal?'按填写合计':'双人票款'):ticket!=null?'仅活动':'待核价'
+  return {ticket,food,tier,ownTicket,total,value,split,quote:meal?quote:null,label}
 }
-export const choices=['少走路','现场演出','集体倒数','轻松聊天','有座','新奇体验','电影','咖啡小坐','省钱','室内']
+export const choices=['少走路','现场演出','集体倒数','轻松聊天','有座','新奇体验','电影','咖啡小坐','省钱','室内','京味','驻京办','看风景','不花钱']
 export function preferences(data){
   const tags=arr=>choices.filter(t=>Array.isArray(arr)&&arr.includes(t))
   return [tags(data?.mine),tags(data?.other)]
 }
-export function suited(p,s,prefs){
+export function suited(p,s,prefs,signal){
   const tags=['室内',...(p.match||['现场演出','有座']),...(p.same?['少走路']:[])]
   const both=tags.filter(t=>prefs.every(person=>person.includes(t)))
   const hits=tags.filter(t=>prefs.some(person=>person.includes(t)))
@@ -55,6 +55,8 @@ export function suited(p,s,prefs){
   if(p.id==='wanshoulu')score+=15
   if(p.id==='wukesong')score+=4
   if(p.kind==='live')score+=6
-  if(prefs.some(person=>person.includes('省钱')))score-=s.value==null?48:Math.min(50,s.value/8)
-  return {score:score+hits.length*14+both.length*18,reason:both.length?'共同偏好 · '+both.join('、'):hits.length?'符合偏好 · '+hits.join('、'):''}
+  if(prefs.some(person=>person.includes('省钱')))score-=s.ticket==null?48:Math.min(50,s.ticket/8)
+  score+=signal?.score||0
+  const explicit=both.length?'双方标签 · '+both.join('、'):hits.length?'符合标签 · '+hits.join('、'):''
+  return {score:score+hits.length*14+both.length*18,reason:[explicit,...(signal?.hits||[])].filter(Boolean).join(' / ')}
 }

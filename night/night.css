@@ -205,3 +205,11 @@ footer{font-size:12px;line-height:1.9;color:#796e74;text-align:center;margin:24p
 .adjust{gap:5px 10px}
 .linebox summary{display:flow-root;list-style:none}.linebox summary:before{content:'▸ ';color:var(--red)}.linebox[open] summary:before{content:'▾ '}
 @media(max-width:520px){.time{gap:2px}.checks{gap:4px 10px;font-size:12px}.cardfoot{font-size:12px}.amount{font-size:13px}.linebox summary strong{font-size:12px}.pairline.sum{font-size:13px}.receipt{padding:10px}.filters{padding-inline:11px}.edit-cost{margin-right:0}.adjust label{font-size:12px}}
+#pref-status{font-size:13px;line-height:1.65;color:#604c5d;padding-top:11px}
+#pref-sources{white-space:pre-line;font-size:13px;color:#443749;background:#f7f5f7;border-radius:9px;padding:10px;margin:9px 0;line-height:1.8}
+.sync{display:inline-flex;align-items:center;font-size:13px;background:#fff1f1;color:#922f40;padding:6px 10px;margin:3px 4px 3px 0;border-radius:9px;min-height:36px}
+#coupons{background:#fffaf4;border:1px solid #f1e3d4;margin-bottom:11px;color:#624836;font-size:14px}
+#all-offers article{margin-top:14px;padding-top:12px;border-top:1px dashed #ddcbba}
+#all-offers p{padding-top:4px}
+#all-offers .sources{margin-top:7px}
+.receipt p.coupon-alert{color:#94301f;font-weight:650}

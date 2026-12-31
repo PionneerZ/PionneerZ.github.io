@@ -8,8 +8,8 @@
   <title>一起跨到 2027 · 北京双人跨年夜 | 两人出发</title>
   <meta name="description" content="12 月 31 日，选一条北京室内跨年路线。从两处出发，吃晚饭、听晚场、一起倒数。">
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="./night.css?v=47">
-  <script type="module" src="./app.js?v=47"></script>
+  <link rel="stylesheet" href="./night.css?v=48">
+  <script type="module" src="./app.js?v=48"></script>
 </head>
 <body>
   <div class="shell">
@@ -45,11 +45,14 @@
           </div>
           <div id="areas" class="choices" role="group" aria-label="区域"></div>
           <div id="kinds" class="choices" role="group" aria-label="跨年方式"></div>
+          <div id="pref-status" role="status"></div>
           <details id="preferences">
             <summary id="label-prefs">两个人的偏好</summary>
-            <p class="fine">从这台设备的日常规划读取偏好标签，点选可调整本次排序。两个人都选的项目优先，偏好不随行程分享。</p>
+            <p class="fine"><span id="data-note"></span> 仅在本机用于本次排序，不随行程分享。</p>
+            <div id="pref-sources"></div>
             <div class="choices" id="mine" role="group" aria-label="我喜欢"></div>
             <div class="choices" id="theirs" role="group" aria-label="对方喜欢"></div>
+            <button id="resync" class="sync" type="button">重新读取原站偏好</button> <a class="sync" href="/?v=48">回到原站查看推荐依据 ↗</a>
           </details>
           <div class="checks">
             <label><input type="checkbox" id="same"> 只看同楼</label>
@@ -62,6 +65,11 @@
           <select id="order" aria-label="排序"><option value="best">推荐顺序</option><option value="low">已核票价从低到高</option><option value="late">开场从晚到早</option></select>
         </div>
         <div id="hints"></div>
+        <details id="coupons" class="audit">
+          <summary>12 月 31 日晚餐券核对 · 4 张待核</summary>
+          <p>12 月 31 日是周四。工作日券仍要看跨年夜是否除外。未核实该分店的使用时段、预约和加价条件前，不把团购金额算入账单。</p>
+          <div id="all-offers"></div>
+        </details>
         <div id="results"></div>
         <details id="removed" class="audit">
           <summary>撤下或暂无可选票的场次</summary>
@@ -95,7 +103,7 @@
         </div>
       </aside>
     </main>
-    <footer>北京 · 2026 跨年夜 &nbsp; / &nbsp; “同楼”指约会活动在同一商业体内。请提前确认夜间通道、排队位置、余票和寄存。<br>票价核对日期为 12 月 31 日，未锁座。餐券单列核价时间，未核销。金额不含交通、住宿和临时加购。收藏仅存于当前浏览器。</footer>
+    <footer>北京 · 2026 跨年夜 &nbsp; / &nbsp; “同楼”指约会活动在同一商业体内。请提前确认夜间通道、排队位置、余票和寄存。<br>票价核对日期为 12 月 31 日，未锁座。餐券单列核价时间，未确认今晚可用。金额不含交通、住宿和临时加购。收藏仅存于当前浏览器。</footer>
   </div>
 </body>
 </html>
