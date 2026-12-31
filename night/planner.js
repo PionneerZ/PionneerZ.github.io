@@ -1,4 +1,4 @@
-import { plans, kinds } from './events.js'
+import { plans, kinds } from './events.js?v=46'
 
 export const newYear = Date.parse('2027-01-01T00:00:00+08:00')
 export const archive = newYear + 3 * 3600000

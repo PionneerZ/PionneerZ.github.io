@@ -1,6 +1,6 @@
 // Small opt-in entry for the existing app. The ordinary planner keeps its own state.
-import { plans, warning } from './events.js'
-import { archive, matches } from './planner.js'
+import { plans, warning } from './events.js?v=46'
+import { archive, matches } from './planner.js?v=46'
 
 if (Date.now()<archive) {
   const style=document.createElement('style')

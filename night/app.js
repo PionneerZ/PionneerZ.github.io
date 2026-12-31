@@ -1,5 +1,5 @@
-import { plans, kinds, warning } from './events.js'
-import { countdown, newYear, archive, schedule, shareHash, readHash, route, clock, matches, money } from './planner.js'
+import { plans, kinds, warning } from './events.js?v=46'
+import { countdown, newYear, archive, schedule, shareHash, readHash, route, clock, matches, money } from './planner.js?v=46'
 
 const $ = id => document.getElementById(id)
 const price = n => '¥' + n.toLocaleString('zh-CN')

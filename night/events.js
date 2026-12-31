@@ -13,17 +13,6 @@ export const warning = {
 // are printed tiers only. No assumption is made about current ticket stock.
 export const plans = [
   {
-    id:'yangqiao', area:'丰台', place:'角门东', kind:'live', same:true,
-    title:'一起唱到零点', show:'《我们的歌》流行金曲 Live', tags:'华谊兄弟 洋桥 大红门 合唱 演唱会 唱歌 角门东站',
-    building:'银泰百货（北京大红门店）', meet:'1 层星巴克 · 西 7 门', venue:'华谊兄弟影院（洋桥店）6 层',
-    address:'马家堡东路 101 号院 10 号楼', start:1350, lead:30, prices:[116,196,336,436],
-    dinner:['5 层 · 绿茶餐厅 L5-02',150,1260,'https://map.gaode.com/place/B0FFHXQ5G0'],
-    extra:['1 层喝杯热饮，交换新年愿望',35,60,1305],
-    zero:'节目介绍写明有全场倒计时。想跟大家一起唱，认准 22:30 晚场。',
-    note:'另有 20:30 早场。演出页提示无寄存、禁带外食，大件行李先放好。先问影院晚场入口和散场出口。',
-    phone:'010-56530888', links:[['节目介绍','https://huodong.com/event/detail/qmxlkk'],['晚场票档','https://www.goupiaotong.com.cn/Product/65027.shtml'],['绿茶官网','https://www.china-greentea.com.cn/store-layout'],['影院地址','https://h5.imanm.com/moviev3/cinamermoviedetails/779/2435']]
-  },
-  {
     id:'wanshoulu', area:'海淀', place:'万寿路', kind:'theme', same:true,
     title:'先吃烤鸭，再去听喜剧', show:'嘻哈包袱铺 · 跨年即兴脱口秀', tags:'万寿路 五棵松 狂欢倒计时 喜剧 笑咖 完美世界影城 相声',
     building:'凯德晶品购物中心', meet:'5 层 · 羲和雅苑门口', venue:'4 层 · 笑咖喜剧完美嘻哈小剧场',
