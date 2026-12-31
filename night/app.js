@@ -1,8 +1,26 @@
-import { plans, kinds, warning } from './events.js?v=46'
-import { countdown, newYear, archive, schedule, shareHash, readHash, route, clock, matches, money } from './planner.js?v=46'
+import { plans, kinds, warning } from './events.js?v=47'
+import { countdown, newYear, archive, schedule, shareHash, readHash, route, clock, matches, money } from './planner.js?v=47'
 
+import { yuan as price, localRead, preferences, choices, voucher, suited } from './cost.js?v=47'
 const $ = id => document.getElementById(id)
-const price = n => '¥' + n.toLocaleString('zh-CN')
+const homePref=()=>preferences(localRead('liangren.beijing.v2'))
+let prefs=homePref()
+const quotes=new Map()
+function fresh() {
+  const market=localRead('liangren.mt.market.21')
+  const changes=localRead('liangren.mt.changed.23')
+  for (const p of plans)quotes.set(p.id,voucher(p,market,changes))
+}
+fresh()
+let hadCancellation=false
+const moneyLine=s=>s.label+(s.value!=null?' '+price(s.value):s.ticket!=null?' '+price(s.ticket):'')
+const lower=(a,b)=>(a[1].ticket??Infinity)-(b[1].ticket??Infinity)
+function drawPrefs() {
+  $('label-prefs').textContent='两个人的偏好 · '+(prefs.flat().length?'已选 '+prefs[0].length+' + '+prefs[1].length+' 项':'分别选一选')
+  ;['mine','theirs'].forEach((id,i)=>{
+    $(id).innerHTML='<strong>'+(i?'对方':'我')+'</strong>'+choices.map(t=>'<button data-person="'+i+'" data-tag="'+t+'" aria-pressed="'+prefs[i].includes(t)+'">'+t+'</button>').join('')
+  })
+}
 const url = (href,label) => '<a target="_blank" rel="noreferrer" href="'+href+'">'+label+' ↗</a>'
 const links = items => items.map(([label,href])=>url(href,label)).join('')
 const ids = new Set(plans.map(p=>p.id))
@@ -15,7 +33,7 @@ try {
 } catch {}
 let area='', kind='', active='', selected=null, agenda=null, rows=[], detail=false, volatile=false
 const hours = Array.from({length:25},(_,i)=>960+i*15).concat(1330)
-const makeHours = at => hours.map(m=>'<option value="'+m+'"'+(m===at?' selected':'')+'>'+clock(m)+'</option>').join('')
+const makeHours = at => (hours.includes(at)?hours:[...hours,at].sort((a,b)=>a-b)).map(m=>'<option value="'+m+'"'+(m===at?' selected':'')+'>'+clock(m)+'</option>').join('')
 const at = () => Number($('at').value)
 const opts = p => options.get(p.id)||{}
 const chips = (group,items,value) => {
@@ -50,11 +68,13 @@ function favoriteButton(p){
 }
 function chip(p) {return '<span class="tag '+p.kind+'">'+kinds[p.kind]+'</span>'}
 function card([p,s]){
+  const fit=suited(p,s,prefs).reason
   const line=[s.meal?p.dinner[0].split(' · ').at(-1).replace(' L5-02',''):'',s.play?p.extra[0].split(' · ').at(-1):'',p.show].filter(Boolean)
   return '<article class="card '+(p.id===active?'picked':'')+'"><button data-open="'+p.id+'" class="open" aria-pressed="'+(p.id===active)+'">'+
     '<span class="cardtop">'+chip(p)+'<span>'+p.area+' · '+p.place+'</span>'+(p.same?'<span class="inside">同楼</span>':'')+'</span>'+
     '<b class="cardtitle">'+p.title+'</b><span class="line">'+line.join(' → ')+'</span>'+
-    '<span class="cardfoot"><span>'+clock(p.start)+(p.kind==='self'?' 预订建议':' 开场')+' · '+(s.meal?'含晚饭':'自行用餐')+'</span><span class="amount">约 '+price(s.total)+' <small>/ 两人</small> <i>›</i></span></span></button>'+favoriteButton(p)+'</article>'
+    (fit?'<span class="match">'+fit+'</span>':'')+
+    '<span class="cardfoot"><span>'+clock(p.start)+(p.kind==='self'?' 预订建议':' 开场')+' · '+(s.ticket==null?'活动价待核':'两人'+(p.kind==='self'?'':'票')+' '+price(s.ticket))+'</span><span class="amount">'+(s.meal?moneyLine(s):'自行用餐')+' <i>›</i></span></span></button>'+favoriteButton(p)+'</article>'
 }
 function renderList() {
   $('results').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">没有符合这些条件的路线。<br>试试提早见面、切换区域或换个关键词。<br><button class="outline" data-reset>查看全部路线</button></div>'
@@ -64,11 +84,17 @@ function render(){
   const same=$('same').checked
   chips('areas',{'':'四区','丰台':'丰台','海淀':'海淀','西城':'西城','房山':'房山'},area)
   chips('kinds',{'':'全部玩法',...kinds},kind)
-  const candidates=plans.filter(p=>(!area||p.area===area)&&(!kind||p.kind===kind)&&(!same||p.same)&&
+  drawPrefs()
+  const blocked=plans.filter(p=>p.blocked)
+  $('unavailable').innerHTML=blocked.map(p=>'<p>'+url(p.links[0][1],p.place)+' '+p.check+'</p>').join('')
+  if(q && blocked.some(p=>matches(p,q)) && /梅兰芳|车公庄|国家大剧院/.test(q)) $('removed').open=true
+  $('cancelled').hidden=!hadCancellation&&!/洋桥|角门东|我们的歌/.test(q)
+  const candidates=plans.filter(p=>!p.blocked&&(!$('priced').checked||p.pairs?.length)&&(!area||p.area===area)&&(!kind||p.kind===kind)&&(!same||p.same)&&
     (!$('saved').checked||favorites.has(p.id))&&matches(p,q))
-  rows=candidates.map(p=>[p,schedule(p,at(),opts(p))]).filter(([,s])=>s)
+  rows=candidates.map(p=>[p,schedule(p,at(),opts(p),quotes.get(p.id))]).filter(([,s])=>s)
   const dropped=candidates.length-rows.length
-  if($('order').value==='low') rows.sort((a,b)=>a[1].total-b[1].total)
+  rows.sort((a,b)=>suited(...b,prefs).score-suited(...a,prefs).score)
+  if($('order').value==='low') rows.sort(lower)
   if($('order').value==='late') rows.sort((a,b)=>b[0].start-a[0].start)
   const idx=rows.findIndex(([p])=>p.id===active)
   ;[selected,agenda]=rows[idx<0?0:idx]||[null,null]
@@ -85,7 +111,30 @@ function toggle(key,label,yes,ok) {
   return '<label><input type="checkbox" data-opt="'+key+'"'+(yes?' checked':'')+(ok?'':' disabled')+'> '+label+(ok?'':'（时间不足）')+'</label>'
 }
 function field(key,label,n){
-  return '<label class="field">'+label+'<input type="number" min="0" step="1" max="99999" data-money="'+key+'" value="'+n+'" inputmode="numeric"></label>'
+  return '<label class="field">'+label+'<input type="number" min="0" step="0.01" max="99999.99" data-money="'+key+'" value="'+(n??'')+'" inputmode="decimal" placeholder="未填写"></label>'
+}
+function account(p,s) {
+  const units=s.ownTicket?'自行填写':s.tier!=null?price(s.tier/2)+' × 2':'暂无报价'
+  const label=p.kind==='self'?(p.id==='xiyue'?'包厢整段':'大堂吧'):'票款'
+  const total=moneyLine(s)
+  const food=s.quote
+  const parts=['<div class="pairline"><span>双人'+label+' · '+units+'</span><strong>'+price(s.ticket)+'</strong></div>']
+  if(s.meal)parts.push('<div class="pairline"><span>晚饭 · '+(s.food!=null?'自行填写':food?food.time+' 记录':'待门店报价')+'</span><strong>'+price(s.food??food?.amount)+'</strong></div>')
+  if(s.split)parts.push('<div class="pairline sum"><span>'+total+'</span><strong>'+(s.split[0]===s.split[1]?'AA '+price(s.split[0])+'/人':s.split.map(price).join(' + '))+'</strong></div>')
+  if(s.meal&&s.food==null&&food)parts.push('<p>'+food.title+'。今晚可用且不加价才按此合计。'+url(food.url,'去核券')+' · '+url(food.source,'查记录')+'</p>')
+  if(s.value==null)parts.push('<p>缺少'+[s.food==null?'晚餐':'',s.ticket==null?label:''].filter(Boolean).join('和')+'报价，暂不合计。</p>')
+  if(!s.meal)parts.push('<p>自行用餐，未计餐费。</p>')
+  if(p.foodPhone&&s.meal)parts.push('<a href="tel:'+p.foodPhone+'">问餐厅 '+p.foodPhone+' ↗</a>')
+  parts.push('<button class="edit-cost" data-cost>查看票档和调整金额 ›</button>')
+  return parts.join('')
+}
+function pricing(p,s) {
+  const tickets=p.pairs?.length?'<div class="tiers">'+p.pairs.map(n=>'<button data-pair="'+n+'" aria-pressed="'+(!s.ownTicket&&n===s.tier)+'">'+price(n/2)+' × 2 = '+price(n)+'</button>').join('')+'</div>':''
+  const single=!p.pairs&&p.prices?' 项目票档 '+p.prices.map(price).join('、')+'，未计入合计。':''
+  $('total').textContent=moneyLine(s)
+  $('pricing').innerHTML='<p>'+p.check+single+'</p>'+tickets+
+    '<div class="fields">'+field('ticket',p.kind==='self'?'门店整段报价':'两人票款',opts(p).ticket)+
+    (s.meal?field('food','晚饭双人实付',opts(p).food):'')+'</div><p class="fine">只填确认过的两人合计，清空恢复公开价格。未下单，余票、连座、加价以结算为准。交通和住宿不计入。</p>'
 }
 function renderDetail(){
   const p=selected, s=agenda
@@ -96,9 +145,6 @@ function renderDetail(){
     $('detail').innerHTML='<div class="empty">暂无匹配的行程。<br><button class="outline" data-reset>重置条件</button> <button class="outline" data-back>返回筛选</button></div>'
     return
   }
-  const isSelf=p.kind==='self'
-  const ticketLabel=p.kind==='film'?'两张电影票':isSelf?(p.id==='xiyue'?'包厢整段':'大堂吧两人'):'两人票款'
-  const costs=(p.prices?'页面票档 '+p.prices.map(price).join(' / ')+'。预填按最低档 × 2 粗算，晚场价格、套票人数和余票请另核对。':'预填金额是双人计划额度，实际报价请先向门店核实。')
   const maps='https://uri.amap.com/search?keyword='+encodeURIComponent(s.destination)+'&city=北京&callnative=1'
   const late=Date.now()>=newYear-(1440-s.checkin)*60000
   const steps=s.steps.map(step=>'<li class="'+(step.t===1440?'midnight':'')+'"><time>'+clock(step.t)+'</time><div><b>'+
@@ -106,19 +152,19 @@ function renderDetail(){
   $('detail').innerHTML='<div class="stub"><div><span>12.31 &nbsp; / &nbsp; 两人夜间行程</span><h2 tabindex="-1" id="selected">'+p.place+' · '+p.title+'</h2></div>'+favoriteButton(p)+'</div>'+
     '<div class="paper"><div class="where">'+chip(p)+url(maps,s.destination)+'</div>'+
     '<p class="muted">'+p.address+(p.same?' · 同楼安排':' · 进场可能经过室外')+'</p>'+
-    '<p class="zero">'+p.zero+'</p>'+
+    '<p class="zero">'+(p.fit||'建议提前用餐再去剧场。')+'</p>'+
+    '<div class="receipt" id="receipt">'+account(p,s)+'</div>'+
     (late?'<p class="warning">已到建议入场时间，出发前请确认还能否入场。</p>':'')+
-    '<div class="sources">'+links(p.links)+(p.phone?'<a href="tel:'+p.phone+'">致电 '+p.phone+'</a>':'')+'</div>'+
-    '<div class="adjust"><label>见面 <select id="detail-at" aria-label="调整见面时间">'+makeHours(at())+'</select></label>'+
-    (p.dinner?toggle('meal','晚饭',s.meal,s.canMeal):'')+(p.extra?toggle('play','加一站',s.play,s.canPlay):'')+'</div>'+
+    (s.ticket==null?'<p class="fine">'+p.check+'</p>':'')+
+    '<div class="sources">'+links(p.links)+(p.phone?'<a href="tel:'+p.phone+'">'+(p.phone==='010-66552100'?'票务 ':'致电 ')+p.phone+'</a>':'')+'</div>'+
+    '<div class="adjust"><label>最早见面 <select id="detail-at" aria-label="调整见面时间">'+makeHours(at())+'</select></label>'+
+    (p.dinner?toggle('meal','晚饭',s.meal,s.canMeal):'')+(p.extra?toggle('play','双人互动',s.play,s.canPlay):'')+'</div>'+
     (!s.meal?'<p class="muted">'+(s.canMeal?'已跳过晚饭。':p.dinner?'这时见面，赶不及从容吃完晚饭。':'此路线仅含演出。')+'建议提前吃好，预算不含晚饭。</p>':'')+
-    (s.play?'<p class="fine">多留一站的时间，排队太久就跳过。</p>':'')+
+    (s.play?'<p class="fine">双人互动无需额外消费。</p>':'')+
+    (s.at>at()?'<p class="fine">建议 '+clock(s.at)+' 会合，避免过早到场等候。</p>':'')+
     '<ol class="timeline">'+steps+'</ol><div class="note"><b>出发前</b> '+p.note+'</div>'+
     '<p class="fine">'+(p.end?'':'未确认具体散场时间。')+'散场后自由安排，未加入返程。余票和当天营业以场馆为准。</p></div>'
-  $('total').textContent='约 '+price(s.total)
-  $('pricing').innerHTML='<p>'+costs+'</p><div class="fields">'+field('ticket',ticketLabel,s.ticket)+
-    (s.meal?field('food','晚饭',s.food):'')+(s.play?field('fun','加一站',s.fun):'')+
-    '</div><p class="fine">请填两人合计金额，单位为元。交通、住宿另计。</p>'
+  pricing(p,s)
   $('destination').textContent='会合点 · '+s.destination
   routeLinks()
 }
@@ -147,7 +193,8 @@ function reset(){
   area=''; kind=''; active=''
   $('query').value=''
   $('at').value='1170'
-  $('same').checked=$('saved').checked=false
+  $('same').checked=$('saved').checked=$('priced').checked=false
+  prefs=homePref();hadCancellation=false
   $('order').value='best'
   render()
   view(false,false)
@@ -156,7 +203,10 @@ function reset(){
 function load(){
   const params=readHash(location.hash)
   area=''; kind=''
-  $('same').checked=params.same
+  hadCancellation=params.cancelled
+  $('removed').open=plans.some(p=>p.blocked&&p.id===params.id)
+  $('same').checked=params.same||params.cancelled
+  $('priced').checked=false
   $('saved').checked=false
   $('order').value='best'
   $('query').value=params.q
@@ -168,10 +218,16 @@ function load(){
   if(active) options.set(active,params.opts)
   render()
   view(Boolean(active && params.id===active),false)
+  if(params.id && active!==params.id){
+    $('hints').insertAdjacentHTML('afterbegin','<p class="warning">原行程无可选票或赶不上入场，请重新选择。</p>')
+  }
 }
 window.addEventListener('hashchange',load)
+window.addEventListener('storage',e=>{
+  if(['liangren.mt.market.21','liangren.mt.changed.23'].includes(e.key)){fresh();render()}
+})
 $('query').addEventListener('input',render)
-for (const k of ['same','saved','order','at']) $(k).addEventListener('change',render)
+for (const k of ['same','saved','order','at','priced']) $(k).addEventListener('change',render)
 for (const k of ['a','b']) $(k).addEventListener('input',routeLinks)
 $('reset').onclick=reset
 $('list-view').onclick=()=>view(false)
@@ -180,6 +236,24 @@ document.addEventListener('click',e=>{
   const button=e.target.closest('button')
   if(!button)return
   const d=button.dataset
+  if(d.person!==undefined&&choices.includes(d.tag)){
+    const n=Number(d.person)
+    prefs[n]=prefs[n].includes(d.tag)?prefs[n].filter(t=>t!==d.tag):prefs[n].concat(d.tag)
+    active=''
+    $('order').value='best'
+    render()
+    return
+  }
+  if(d.cost!==undefined){
+    $('cost').open=true
+    $('cost').scrollIntoView({block:'center'})
+    return
+  }
+  if(d.pair&&selected?.pairs?.includes(Number(d.pair))){
+    options.set(active,{...opts(selected),tier:Number(d.pair),ticket:null})
+    render()
+    return
+  }
   if(d.v!==undefined){
     if(button.parentElement.id==='areas') area=d.v
     else kind=d.v
@@ -195,6 +269,8 @@ document.addEventListener('click',e=>{
   }
   if(d.open){
     active=d.open
+    $('cost').open=false
+    document.querySelector('.ticket').scrollTop=0
     render()
     view(true)
   }
@@ -222,13 +298,15 @@ $('itinerary').addEventListener('change',e=>{
   }
   if(key){
     const n=money(target.value)
-    if(n===null){target.value=agenda[key]; return}
+    if(n===null&&target.value!==''){target.value=opts(selected)[key]??''; return}
     options.set(active,{...opts(selected),[key]:n})
-    agenda=schedule(selected,at(),opts(selected))
+    agenda=schedule(selected,at(),opts(selected),quotes.get(active))
     const row=rows.find(([p])=>p===selected)
     if(row)row[1]=agenda
-    if($('order').value==='low')rows.sort((a,b)=>a[1].total-b[1].total)
-    $('total').textContent='约 '+price(agenda.total)
+    if($('order').value==='low')rows.sort(lower)
+    $('total').textContent=moneyLine(agenda)
+    $('receipt').innerHTML=account(selected,agenda)
+    document.querySelectorAll('[data-pair]').forEach(node=>node.setAttribute('aria-pressed',!agenda.ownTicket&&Number(node.dataset.pair)===agenda.tier))
     $('message').textContent=''
     $('manual').hidden=true
     renderList()
@@ -238,7 +316,8 @@ function payload(){
   const p=selected
   const href=location.origin+'/night/'+shareHash(p.id,at(),$('same').checked,opts(p))
   const text=['12 月 31 日 · '+p.place+' / '+p.title,agenda.destination+'，'+p.address, ...agenda.steps.map(x=>clock(x.t)+' '+x.title),
-    '两人预算约 '+price(agenda.total)+'，不含交通住宿'+(agenda.meal?'':'和晚饭'),p.note,'跨年场次和预约以场馆确认为准。'].join('\n')
+    (agenda.ticket==null?'活动票价待确认':'双人活动 '+price(agenda.ticket))+(agenda.meal?'，晚饭 '+(agenda.food!=null?price(agenda.food):agenda.quote?agenda.quote.time+' 记录 '+price(agenda.quote.amount)+'，须核销':'待确认'):''),
+    (agenda.value==null?'金额不全，暂不合计':moneyLine(agenda))+'，不含交通住宿'+(agenda.meal?'':'和晚饭'),p.zero,p.note,'跨年场次和预约以场馆确认为准。'].join('\n')
   return {title:'一起跨到 2027 · 两人出发',text,url:href}
 }
 $('copy').onclick=async()=>{

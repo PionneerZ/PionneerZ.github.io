@@ -181,3 +181,27 @@ footer{font-size:12px;line-height:1.9;color:#796e74;text-align:center;margin:24p
 }
 @media(max-width:365px){.checks{gap:10px}.checks,.plain{font-size:12px}.timeline li{gap:14px}.search svg{display:none}.date{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Two-person preferences and itemized evening prices */
+#preferences,.audit{border-top:1px solid var(--line);margin-top:12px;padding-top:11px;font-size:14px}
+#preferences summary,.audit summary{cursor:pointer;font-weight:640}
+#preferences .choices{margin:12px 0;gap:5px}
+#preferences .choices strong{width:38px;text-align:center;font-weight:600}
+#preferences .choices button,.tiers button{background:#f6f3f3;color:var(--ink);font-size:13px;min-height:34px;padding:4px 10px;border:1px solid transparent;border-radius:18px}
+#preferences .choices button[aria-pressed=true],.tiers button[aria-pressed=true]{background:#fcebef;border-color:#e494a4;color:#a91c44}
+.audit{background:white;border-radius:16px;padding:15px 18px;color:#615765}
+.audit p{padding-top:10px;font-size:13px}
+.match{display:block;color:#14715e;margin-top:5px;font-size:13px}
+.checks{flex-wrap:wrap;gap:5px 14px}
+.receipt{background:#fff8f1;border-radius:13px;padding:10px 13px;border:1px solid #f1e3d4;margin:12px 0 0;color:#392e3c;font-variant-numeric:tabular-nums}
+.receipt p{font-size:12px;color:#67575b;margin:5px 0}
+.pairline{display:flex;justify-content:space-between;align-items:center;gap:4px 9px;font-size:13px;padding:2px 0;flex-wrap:wrap}
+.pairline strong{white-space:nowrap}
+.pairline.sum{border-top:1px dashed #e4cfc3;padding-top:7px;margin-top:6px;font-size:14px;font-weight:680;color:#ad1c3b}
+.receipt a,.edit-cost{display:inline-block;font-size:13px;font-weight:580;color:#b32942;margin-right:10px;padding:3px 0}
+.tiers{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 5px}
+.tiers button{font-weight:600}
+.cardfoot{flex-wrap:wrap}
+.amount{font-size:14px}
+.adjust{gap:5px 10px}
+.linebox summary{display:flow-root;list-style:none}.linebox summary:before{content:'▸ ';color:var(--red)}.linebox[open] summary:before{content:'▾ '}
+@media(max-width:520px){.time{gap:2px}.checks{gap:4px 10px;font-size:12px}.cardfoot{font-size:12px}.amount{font-size:13px}.linebox summary strong{font-size:12px}.pairline.sum{font-size:13px}.receipt{padding:10px}.filters{padding-inline:11px}.edit-cost{margin-right:0}.adjust label{font-size:12px}}

@@ -1,4 +1,6 @@
-import { plans, kinds } from './events.js?v=46'
+import { bill, money, voucher } from './cost.js?v=47'
+export {money} from './cost.js?v=47'
+import { plans, kinds } from './events.js?v=47'
 
 export const newYear = Date.parse('2027-01-01T00:00:00+08:00')
 export const archive = newYear + 3 * 3600000
@@ -10,9 +12,6 @@ export function countdown(now) {
   const s = Math.max(0, Math.ceil((newYear-now)/1000))
   return [Math.floor(s / 3600),Math.floor(s / 60) % 60, s % 60].map(pad).join(':')
 }
-export function money(raw) {
-  return /^\d{1,5}$/.test(String(raw)) ? Number(raw) : null
-}
 export function minutes(time) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return 1170
   const [h,m] = time.split(':').map(Number)
@@ -22,33 +21,33 @@ export function readHash(hash) {
   const p = new URLSearchParams(hash.replace(/^#/,''))
   const id = plans.find(x => x.id === p.get('id'))?.id || ''
   return {
-    id, at:minutes(p.get('at')), same:p.get('in')==='1',
+    id, cancelled:p.get('id')==='yangqiao', at:minutes(p.get('at')), same:p.get('in')==='1',
     a:(p.get('a')||'').slice(0,60), b:(p.get('b')||'').slice(0,60),
     q:(p.get('q')||'').slice(0,60),
-    opts:id ? {meal:p.get('meal')!=='0', play:p.get('play')!=='0', ticket:money(p.get('ticket')), food:money(p.get('food')), fun:money(p.get('fun'))} : {}
+    opts:id ? {meal:p.get('meal')!=='0', play:p.get('play')!=='0', tier:money(p.get('tier')), ticket:p.has('bill')?money(p.get('ticket')):null, food:p.has('bill')?money(p.get('food')):null} : {}
   }
 }
 // Only an allowlist of itinerary options leaves this device when sharing.
 // Never serialize the two departure points, favourites or search history.
 export function shareHash(id,at,same,opts={}) {
-  const p = new URLSearchParams({id,at:clock(at)})
+  const p = new URLSearchParams({id,at:clock(at),bill:'2'})
   if (same) p.set('in','1')
   for (const key of ['meal','play']) if (opts[key]===false) p.set(key,'0')
-  for (const key of ['ticket','food','fun']) if (money(opts[key])!==null) p.set(key,opts[key])
+  for (const key of ['ticket','food','tier']) if (money(opts[key])!==null) p.set(key,opts[key])
   return '#' + p.toString()
 }
-export function schedule(p,at,opts={}) {
+export function schedule(p,at,opts={},quote=voucher(p)) {
   const checkin = p.start - p.lead
   if (at>checkin) return null
+  at=Math.max(at,1050)
   const mealWindow = p.dinner ? Math.min(checkin-10,p.dinner[2])-at-10 : 0
   const canMeal = mealWindow>=50
   const duration = Math.min(mealWindow,75)
   const meal = canMeal && opts.meal!==false
-  const canPlay = Boolean(p.extra && (!meal || duration===75) && at+10+(meal?10+duration:0)+p.extra[1]<=Math.min(checkin-10,p.extra[3]))
+  const canPlay = Boolean(p.extra && (meal||at>=checkin-80) && (!meal || duration===75) && at+10+(meal?10+duration:0)+p.extra[1]<=Math.min(checkin-10,p.extra[3]))
   const play = canPlay && opts.play!==false
-  const food = meal ? money(opts.food) ?? p.dinner[1] : 0
-  const fun = play ? money(opts.fun) ?? p.extra[2] : 0
-  const ticket = money(opts.ticket) ?? (p.prices ? p.prices[0]*2 : p.allowance)
+  const cost = bill(p,meal,opts,quote)
+  if(!meal&&!play)at=Math.max(at,checkin-15)
   const steps = []
   const push = (t,title,desc='',url='') => steps.push({t,title,desc,url})
   if (at<checkin) {
@@ -57,7 +56,7 @@ export function schedule(p,at,opts={}) {
   let cursor=at
   if (meal) {
     cursor=at+10
-    push(cursor, p.dinner[0],'预留 '+duration+' 分钟。'+(duration<75?'时间较紧，确认还能点餐，有排队就换同层简餐。':'排队太久就换同层快餐。'),p.dinner[3])
+    push(cursor, p.dinner[0],'预留 '+duration+' 分钟。'+(duration<75?'先问能否及时上菜，来不及就取消晚饭。':'坐下来聊聊今年最想记住的一天。'),p.dinner[3])
     cursor+=duration
   }
   if (play) {
@@ -66,13 +65,13 @@ export function schedule(p,at,opts={}) {
     cursor+=p.extra[1]
   }
   if (checkin-cursor>=30) {
-    push(cursor+10,'留给两个人的时间','找个室内座位，挑一张今年最喜欢的合照。')
+    push(cursor+10,'留给两个人的时间',checkin-cursor>65?'准备好票，商场休息区先坐一会儿。有空就给明年的彼此各录一条语音。':'把票码和证件备好，提前找好电梯和入口。')
   }
-  push(checkin,(at===checkin?'会合 · ':'')+((p.prices||p.kind==='film')?'提前检票':'确认预订、入座'),p.venue)
+  push(checkin,(at===checkin?'会合 · ':'')+((p.prices||p.kind==='film')?'到场等候检票':'确认预订、入座'),p.venue)
   push(p.start,p.show,p.kind==='self'?'建议预订时段，以门店答复为准。':'12 月 31 日晚场')
   push(1440,p.kind==='live'?'跟大家一起倒数':p.kind==='film'?'在银幕前跨年':p.kind==='self'?'两个人数到新年':'迎接 2027',p.zero)
   if (p.end) push(p.end,p.kind==='film'?'预计散场':'建议离场','按当晚情况安排下一站。')
-  return {steps,meal,play,canMeal,canPlay,food,fun,ticket,total:food+fun+ticket,
+  return {steps,meal,play,canMeal,canPlay,at,...cost,
     destination: (meal||play)?p.building:p.venue, checkin}
 }
 export function tokens(q) {
@@ -81,8 +80,8 @@ export function tokens(q) {
     .split(/[\s,.，。·、+／/!！?？]+/u).filter(Boolean)
 }
 export function matches(p,query) {
-  const index = [p.area,p.place,p.title,p.show,p.building,p.venue,p.tags,p.address,p.dinner?.[0],p.extra?.[0],
-    kinds[p.kind],p.kind==='live'?'零点 倒数 现场 合唱':p.kind==='self'?'零点 自己':'',
+  const index = [p.area,p.place,p.title,p.show,p.building,p.venue,p.tags,p.address,p.dinner?.[0],p.extra?.[0],p.offer?.[3],
+    kinds[p.kind],p.kind==='live'?'零点 倒数 现场':p.kind==='self'?'零点 自己':'',
     p.same?'同楼 同一栋 商场':'',p.dinner?'晚饭 晚餐 吃饭':''].join(' ').toLowerCase().replaceAll('区','')
   return tokens(query).every(q=>index.includes(q))
 }
