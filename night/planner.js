@@ -1,6 +1,6 @@
 import { bill, money, voucher } from './cost.js?v=48'
 export {money} from './cost.js?v=48'
-import { plans, kinds } from './events.js?v=48'
+import { plans, kinds } from './events.js?v=50'
 
 export const newYear = Date.parse('2027-01-01T00:00:00+08:00')
 export const archive = newYear + 3 * 3600000
@@ -51,7 +51,7 @@ export function schedule(p,at,opts={},quote=voucher(p)) {
   const steps = []
   const push = (t,title,desc='',url='') => steps.push({t,title,desc,url})
   if (at<checkin) {
-    push(at,(meal||play)?p.meet:'场馆会合', (meal||play)?p.building:p.venue)
+    push(at,meal?p.meet:'场馆会合',meal?p.building:p.venue)
   }
   let cursor=at
   if (meal) {
@@ -72,7 +72,7 @@ export function schedule(p,at,opts={},quote=voucher(p)) {
   push(1440,p.kind==='live'?'跟大家一起倒数':p.kind==='film'?'在银幕前跨年':p.kind==='self'?'两个人数到新年':'迎接 2027',p.zero)
   if (p.end) push(p.end,p.kind==='film'?'预计散场':'建议离场','按当晚情况安排下一站。')
   return {steps,meal,play,canMeal,canPlay,at,...cost,
-    destination: (meal||play)?p.building:p.venue, checkin}
+    destination: meal?p.building:p.venue, checkin}
 }
 export function tokens(q) {
   return q.toLowerCase().replace(/(北京|情侣|双人|室内|约会|氛围|跨年夜?|202[67]|今晚|12月31日|想去|最好|有点|可以|一起|哪里|的|区)/g,' ')

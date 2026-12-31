@@ -32,10 +32,10 @@ export const plans = [
     address:'天桥南大街 9 号', start:1350, lead:60, prices:[128,158,258,358],
     match:['现场演出','新奇体验','集体倒数'], fit:'适合喜欢合唱的两个人。下沉广场可能需要室外排队，严格室内请跳过。',
     dinner:['2 层 · LINES 西班牙餐厅',null,1245,'https://gs.ctrip.com/html5/you/foods/fooddetail/1/22478260.html'],
-    extra:['餐后写两张给明年的明信片',35,0,1255],
+    extra:['各写一条给明年的留言',35,0,1255],
     check:'购票通把早晚场合并展示，无法核实 22:30 双人价。餐厅也未核到当晚双人套餐。',
     zero:'晚场节目名称写明跨年倒计时。喜欢 Livehouse 大合唱的话，选 22:30 这场。',
-    note:'B103 在下沉广场，进场或排队可能经过室外。要全程在楼内，请改选角门东或万寿路。提前看票面是否有座。',
+    note:'B103 在下沉广场，进场或排队可能经过室外。要全程在楼内，建议改选万寿路。提前看票面是否有座。',
     links:[['节目与票档','https://www.goupiaotong.cn/mobile/Product/69046.shtml'],['市文旅局节目表',city],['场地信息','https://m.bj.bendibao.com/news/379509_7.html?src=amap']]
   },
   {

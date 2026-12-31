@@ -1,5 +1,5 @@
-import { plans, kinds, warning } from './events.js?v=48'
-import { countdown, newYear, archive, schedule, shareHash, readHash, route, clock, matches, money } from './planner.js?v=48'
+import { plans, kinds, warning } from './events.js?v=50'
+import { countdown, newYear, archive, schedule, shareHash, readHash, route, clock, matches, money } from './planner.js?v=50'
 
 import { yuan as price, localRead, preferences, choices, voucher, suited } from './cost.js?v=48'
 import { profile, sharedForVisit, evidence } from './affinity.js?v=48'
@@ -114,12 +114,13 @@ function favoriteButton(p){
     '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.5C10 19 2 13.8 2 7.8c0-5.5 7-7.7 10-2.5 3-5.2 10-3 10 2.5 0 6-8 11.2-10 12.7Z"/></svg></button>'
 }
 function chip(p) {return '<span class="tag '+p.kind+'">'+kinds[p.kind]+'</span>'}
+const planTitle=(p,s)=>!s.meal&&['wanshoulu','wukesong'].includes(p.id)?p.show:p.title
 function card([p,s]){
   const fit=rating(p,s).reason
   const line=[s.meal?p.dinner[0].split(' · ').at(-1).replace(' L5-02',''):'',s.play?p.extra[0].split(' · ').at(-1):'',p.show].filter(Boolean)
   return '<article class="card '+(p.id===active?'picked':'')+'"><button data-open="'+p.id+'" class="open" aria-pressed="'+(p.id===active)+'">'+
     '<span class="cardtop">'+chip(p)+'<span>'+p.area+' · '+p.place+'</span>'+(p.same?'<span class="inside">同楼</span>':'')+'</span>'+
-    '<b class="cardtitle">'+p.title+'</b><span class="line">'+line.join(' → ')+'</span>'+
+    '<b class="cardtitle">'+planTitle(p,s)+'</b><span class="line">'+line.join(' → ')+'</span>'+
     (fit?'<span class="match">'+fit+'</span>':'')+
     '<span class="cardfoot"><span>'+clock(p.start)+(p.kind==='self'?' 预订建议':' 开场')+' · '+(s.ticket==null?'活动价待核':'两人'+(p.kind==='self'?'':'票')+' '+price(s.ticket))+'</span><span class="amount">'+(s.meal?(s.food==null?'晚餐待核价':moneyLine(s)):'自行用餐')+' <i>›</i></span></span></button>'+favoriteButton(p)+'</article>'
 }
@@ -210,7 +211,7 @@ function renderDetail(){
   const late=Date.now()>=newYear-(1440-s.checkin)*60000
   const steps=s.steps.map(step=>'<li class="'+(step.t===1440?'midnight':'')+'"><time>'+clock(step.t)+'</time><div><b>'+
       (step.url?url(step.url,step.title):step.title)+'</b><p>'+step.desc+'</p></div></li>').join('')
-  $('detail').innerHTML='<div class="stub"><div><span>12.31 &nbsp; / &nbsp; 两人夜间行程</span><h2 tabindex="-1" id="selected">'+p.place+' · '+p.title+'</h2></div>'+favoriteButton(p)+'</div>'+
+  $('detail').innerHTML='<div class="stub"><div><span>12.31 &nbsp; / &nbsp; 两人夜间行程</span><h2 tabindex="-1" id="selected">'+p.place+' · '+planTitle(p,s)+'</h2></div>'+favoriteButton(p)+'</div>'+
     '<div class="paper"><div class="where">'+chip(p)+url(maps,s.destination)+'</div>'+
     '<p class="muted">'+p.address+(p.same?' · 同楼安排':' · 进场可能经过室外')+'</p>'+
     (fit?'<p class="match">'+fit+'</p>':'')+
@@ -401,7 +402,7 @@ $('itinerary').addEventListener('change',e=>{
 function payload(){
   const p=selected
   const href=location.origin+'/night/'+shareHash(p.id,at(),$('same').checked,opts(p))
-  const text=['12 月 31 日 · '+p.place+' / '+p.title,agenda.destination+'，'+p.address, ...agenda.steps.map(x=>clock(x.t)+' '+x.title),
+  const text=['12 月 31 日 · '+p.place+' / '+planTitle(p,agenda),agenda.destination+'，'+p.address, ...agenda.steps.map(x=>clock(x.t)+' '+x.title),
     (agenda.ticket==null?'活动票价待确认':'双人活动 '+price(agenda.ticket))+(agenda.meal?'，晚饭 '+(agenda.food!=null?price(agenda.food):agenda.quote?agenda.quote.time+' 记录 '+price(agenda.quote.amount)+'，今晚未确认可用，不计入':'待确认'):''),
     (agenda.value==null?'金额不全，暂不合计':moneyLine(agenda))+'，不含交通住宿'+(agenda.meal?'':'和晚饭'),p.zero,p.note,'跨年场次和预约以场馆确认为准。'].join('\n')
   return {title:'一起跨到 2027 · 两人出发',text,url:href}
