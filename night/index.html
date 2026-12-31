@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#28172f">
+  <meta name="referrer" content="no-referrer">
+  <title>一起跨到 2027 · 北京双人跨年夜 | 两人出发</title>
+  <meta name="description" content="12 月 31 日，选一条北京室内跨年路线。从两处出发，吃晚饭、听晚场、一起倒数。">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="./night.css?v=45">
+  <script type="module" src="./app.js?v=45"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="/?v=continuity44b"><img src="/favicon.svg" alt="" width="29" height="28">两人出发</a>
+      <a class="back" href="/?v=continuity44b">回到日常规划 ↗</a>
+    </header>
+    <section class="hero" aria-label="北京跨年倒计时">
+      <svg id="sky" viewBox="0 0 420 184" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="headline">
+        <div class="date">北京 &nbsp; / &nbsp; 2026.12.31 &nbsp; 周四</div>
+        <h1>一起跨到 <span>2027</span></h1>
+        <p>把今晚留给两个人，从晚饭到第一声新年快乐。</p>
+      </div>
+      <div class="clockbox">
+        <div id="until">距离北京零点</div>
+        <time id="clock" role="timer" aria-live="off">--:--:--</time>
+      </div>
+    </section>
+    <div id="archive" class="warning" hidden>这是 2026 年 12 月 31 日的跨年记录，场次已过期。</div>
+    <noscript>请开启 JavaScript 查看路线。<a href="/?v=continuity44b">回到两人出发</a></noscript>
+    <nav class="switch" aria-label="切换视图">
+      <button id="list-view" aria-pressed="true">挑路线</button>
+      <button id="detail-view" aria-pressed="false">我的夜间行程</button>
+    </nav>
+    <main>
+      <section id="browse" aria-label="选路线">
+        <div class="filters">
+          <div class="searchrow">
+            <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" aria-label="搜索跨年路线" type="search" placeholder="搜地点、餐厅、演出或玩法" maxlength="60"></label>
+            <label class="time">见面 <select id="at" aria-label="见面时间"></select></label>
+          </div>
+          <div id="areas" class="choices" role="group" aria-label="区域"></div>
+          <div id="kinds" class="choices" role="group" aria-label="跨年方式"></div>
+          <div class="checks">
+            <label><input type="checkbox" id="same"> 只看同楼</label>
+            <label><input type="checkbox" id="saved"> 只看收藏</label>
+            <button class="plain" id="reset">重置条件</button>
+          </div>
+        </div>
+        <div class="resultbar"><h2 id="count" aria-live="polite">室内路线</h2>
+          <select id="order" aria-label="排序"><option value="best">推荐顺序</option><option value="low">双人预算从低到高</option><option value="late">开场从晚到早</option></select>
+        </div>
+        <div id="hints"></div>
+        <div id="results"></div>
+      </section>
+      <aside id="itinerary" aria-label="我的夜间行程">
+        <div class="ticket">
+          <div id="detail"></div>
+          <div id="custom">
+            <details id="cost" class="linebox">
+              <summary>调整双人预算 <strong id="total"></strong></summary>
+              <div id="pricing"></div>
+            </details>
+            <details id="journey" class="linebox">
+              <summary>两处出发 <span>分别查到店路线</span></summary>
+              <p id="destination"></p>
+              <div class="origin"><input aria-label="第一个出发地" placeholder="你的车站或出发地" id="a" maxlength="60" autocomplete="off"><a id="ra" target="_blank" rel="noreferrer">查路线 ↗</a></div>
+              <div class="origin"><input aria-label="第二个出发地" placeholder="对方的车站或出发地" id="b" maxlength="60" autocomplete="off"><a id="rb" target="_blank" rel="noreferrer">查路线 ↗</a></div>
+              <p class="fine">点击查路线时交给百度地图查询。出发地不保存，也不放进分享链接。</p>
+            </details>
+            <div class="actions">
+              <button class="solid" id="copy">复制行程和链接</button>
+              <button class="outline" id="share" hidden>分享</button>
+            </div>
+            <div id="message" role="status"></div>
+            <textarea aria-label="可复制的行程" id="manual" rows="6" readonly hidden></textarea>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <footer>北京 · 2026 跨年夜 &nbsp; / &nbsp; “同楼”指约会活动在同一商业体内。请提前确认夜间通道、排队位置、余票和寄存。<br>金额均为两人计划预算，餐饮与娱乐为估算，不含交通和住宿。收藏仅存于当前浏览器。</footer>
+  </div>
+</body>
+</html>
