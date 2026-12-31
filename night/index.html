@@ -8,8 +8,8 @@
   <title>一起跨到 2027 · 北京双人跨年夜 | 两人出发</title>
   <meta name="description" content="12 月 31 日，选一条北京室内跨年路线。从两处出发，吃晚饭、听晚场、一起倒数。">
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="./night.css?v=48">
-  <script type="module" src="./app.js?v=48"></script>
+  <link rel="stylesheet" href="./night.css?v=49">
+  <script type="module" src="./app.js?v=49"></script>
 </head>
 <body>
   <div class="shell">
@@ -69,6 +69,22 @@
           <summary>12 月 31 日晚餐券核对 · 4 张待核</summary>
           <p>12 月 31 日是周四。工作日券仍要看跨年夜是否除外。未核实该分店的使用时段、预约和加价条件前，不把团购金额算入账单。</p>
           <div id="all-offers"></div>
+          <section class="fallback">
+            <h3>另有 2 张写明晚市规则的备选券</h3>
+            <p>12 月 28 日 03:10 留存的规则均覆盖周四 18:30，未见单独排除 12 月 31 日。两张均为购买后 30 天有效，仅限大厅堂食，每桌 1 张，不能叠加店内优惠。无需预约，高峰可能等位。</p>
+            <p>两家都要换楼，想全程留在商场就跳过。下单前请核对当晚适用门店、最新限制和结算价。以下不计入账单。</p>
+            <article>
+              <b>伊喜饺子 · 五道口学院路店</b>
+              <p>酱脊骨、凉菜和两份水饺。双人券记录 ¥79.00，券面时段 14:30–21:30，实际受门店营业时间限制。</p>
+              <div class="sources"><a href="/deals/#mt515110-913403223" target="_blank" rel="noreferrer">查菜单与规则 ↗</a><a href="https://meishi.meituan.com/i/deal/913403223" target="_blank" rel="noreferrer">看原券 ↗</a></div>
+            </article>
+            <article>
+              <b>磁器铜锅涮肉 · 西直门·动物园店</b>
+              <p>清汤锅底、三份牛羊肉、蔬菜、扯面片和两份小料。双人券记录 ¥158.00，营业时间内可用。选交大东路 62 号店。</p>
+              <div class="sources"><a href="/deals/#mt1581618869-1619265178" target="_blank" rel="noreferrer">查菜单与规则 ↗</a><a href="https://meishi.meituan.com/i/deal/1619265178" target="_blank" rel="noreferrer">看原券 ↗</a><a href="tel:01062268399">010-62268399</a></div>
+            </article>
+            <p>若能在 18:30 会合，建议 19:50 前用餐完毕，按导航预留叫车和堵车时间，最迟 21:30 到万寿路剧场。晚到就留在同楼用餐。</p>
+          </section>
         </details>
         <div id="results"></div>
         <details id="removed" class="audit">
@@ -85,6 +101,20 @@
             <details id="cost" class="linebox">
               <summary>票档与双人账单 <strong id="total"></strong></summary>
               <div id="pricing"></div>
+            </details>
+            <details class="linebox" id="memory">
+              <summary>今晚的双人纪念票 <span>免费 · 可截图</span></summary>
+              <div class="keepsake">
+                <div class="stars">✧　✦　✧</div>
+                <small>北京　·　12 月 31 日　/　两人同行</small>
+                <div class="years">2026 <i>♡</i> 2027</div>
+                <strong id="memory-show"></strong>
+                <div id="memory-place"></div>
+                <div class="wish" id="wish"></div>
+                <small>纪念留存　·　不作入场凭证</small>
+              </div>
+              <label class="field">留一句话给明年的你们<input id="wish-input" autocomplete="off" maxlength="36" placeholder="写完可以截图保存"></label>
+              <p>只在本页显示，刷新即清空，不随路线发出。</p>
             </details>
             <details id="journey" class="linebox">
               <summary>两处出发 <span>分别查到店路线</span></summary>

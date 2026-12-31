@@ -175,7 +175,7 @@ function account(p,s) {
   const parts=['<div class="pairline"><span>双人'+label+' · '+units+'</span><strong>'+price(s.ticket)+'</strong></div>']
   if(s.meal)parts.push('<div class="pairline"><span>晚饭 · '+(s.food!=null?'自行填写':'未计入')+'</span><strong>'+price(s.food)+'</strong></div>')
   if(s.split)parts.push('<div class="pairline sum"><span>'+total+'</span><strong>'+(s.split[0]===s.split[1]?'AA '+price(s.split[0])+'/人':s.split.map(price).join(' + '))+'</strong></div>')
-  if(s.meal&&s.food==null&&food)parts.push('<p class="coupon-alert">今晚核销待确认 · '+food.time+' 记录 '+price(food.amount)+'</p><p>'+food.title+'。'+offersNote[p.id]+' '+url(food.url,'查看使用须知')+' '+url(food.source,'查记录')+'</p>')
+  if(s.meal&&s.food==null&&food)parts.push('<p class="coupon-alert">今晚核销待确认 · '+food.time+' 记录 '+price(food.amount)+'</p><p>'+food.title+'。'+offersNote[p.id]+' '+url(food.url,'查看使用须知')+' '+url(food.source,'查记录')+'</p><button class="edit-cost" data-rules>核对餐券及有晚市规则的备选 ›</button>')
   if(s.value==null)parts.push('<p>缺少'+[s.food==null?'晚餐':'',s.ticket==null?label:''].filter(Boolean).join('和')+'报价，暂不合计。</p>')
   if(!s.meal)parts.push('<p>自行用餐，未计餐费。</p>')
   if(s.ticket!=null&&s.food==null&&Math.round(s.ticket*100)%2===0)parts.push('<p>仅活动费平分 '+price(s.ticket/2)+'/人，晚饭另计。</p>')
@@ -191,6 +191,10 @@ function pricing(p,s) {
     '<div class="fields">'+field('ticket',p.kind==='self'?'门店整段报价':'两人票款',opts(p).ticket)+
     (s.meal?field('food','晚饭双人实付',opts(p).food):'')+'</div><p class="fine">只填确认过的两人合计，清空恢复公开价格。未下单，余票、连座、加价以结算为准。交通和住宿不计入。</p>'
 }
+function displayWish(){
+  $('wish').textContent=$('wish-input').value.trim()||'今年最后一张合照，和明年第一句新年快乐。'
+}
+$('wish-input').addEventListener('input',displayWish)
 function renderDetail(){
   const p=selected, s=agenda
   $('manual').hidden=true
@@ -222,6 +226,9 @@ function renderDetail(){
     (s.at>at()?'<p class="fine">建议 '+clock(s.at)+' 会合，避免过早到场等候。</p>':'')+
     '<ol class="timeline">'+steps+'</ol><div class="note"><b>出发前</b> '+p.note+'</div>'+
     '<p class="fine">'+(p.end?'':'未确认具体散场时间。')+'散场后自由安排，未加入返程。余票和当天营业以场馆为准。</p></div>'
+  $('memory-show').textContent=p.show
+  $('memory-place').textContent=p.place+'　·　'+clock(p.start)+'　/　'+p.building
+  displayWish()
   pricing(p,s)
   $('destination').textContent='会合点 · '+s.destination
   routeLinks()
@@ -264,7 +271,9 @@ function load(){
   hadCancellation=params.cancelled
   $('removed').open=plans.some(p=>p.blocked&&p.id===params.id)
   $('same').checked=params.same||params.cancelled
-  $('priced').checked=false
+  const filters=new URLSearchParams(location.hash.slice(1))
+  $('priced').checked=filters.get('priced')==='1'
+  $('coupons').open=filters.get('coupons')==='1'
   $('saved').checked=false
   $('order').value='best'
   $('query').value=params.q
@@ -313,6 +322,12 @@ document.addEventListener('click',e=>{
     active=''
     $('order').value='best'
     render()
+    return
+  }
+  if(d.rules!==undefined){
+    view(false,false)
+    $('coupons').open=true
+    $('coupons').scrollIntoView({block:'start'})
     return
   }
   if(d.cost!==undefined){
